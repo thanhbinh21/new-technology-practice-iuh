@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product List</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #ffffff;
+            color: #000000;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h2 {
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #000000;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 8px 16px;
+            background-color: #000000;
+            color: #ffffff;
+            text-decoration: none;
+            border: 2px solid #000000;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn:hover {
+            background-color: #ffffff;
+            color: #000000;
+        }
+        .btn-danger {
+            background-color: #ffffff;
+            color: #000000;
+            border: 2px solid #000000;
+        }
+        .btn-danger:hover {
+            background-color: #000000;
+            color: #ffffff;
+        }
+        .search-box {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        .search-box input {
+            flex: 1;
+            padding: 8px;
+            border: 2px solid #000000;
+            font-size: 14px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            border: 2px solid #000000;
+        }
+        table th, table td {
+            padding: 12px;
+            text-align: left;
+            border: 1px solid #000000;
+        }
+        table th {
+            background-color: #000000;
+            color: #ffffff;
+            font-weight: bold;
+        }
+        table tr:nth-child(even) {
+            background-color: #f5f5f5;
+        }
+        table img {
+            border: 1px solid #000000;
+            max-width: 80px;
+            max-height: 80px;
+            object-fit: cover;
+        }
+        .actions {
+            display: flex;
+            gap: 10px;
+        }
+        .no-products {
+            text-align: center;
+            padding: 40px;
+            border: 2px solid #000000;
+            margin-top: 20px;
+        }
+        .pagination {
+            margin-top: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+        .pagination a,
+        .pagination span {
+            padding: 8px 16px;
+            border: 2px solid #000000;
+            text-decoration: none;
+            color: #000000;
+        }
+        .pagination a:hover {
+            background-color: #000000;
+            color: #ffffff;
+        }
+        .pagination .active {
+            background-color: #000000;
+            color: #ffffff;
+        }
+        .pagination .disabled {
+            opacity: 0.3;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h2>Product List</h2>
+        <a href="/add" class="btn">Add New Product</a>
+    </div>
+
+    <div class="search-box">
+        <form method="GET" style="display: flex; gap: 10px; width: 100%;">
+            <input type="text" name="keyword" placeholder="Search by product name" value="<%= keyword %>">
+            <button type="submit" class="btn">Search</button>
+            <% if (keyword) { %>
+                <a href="/" class="btn">Clear</a>
+            <% } %>
+        </form>
+    </div>
+
+    <% if (products.length === 0) { %>
+        <div class="no-products">
+            <p>No products found. <%= keyword ? 'Try a different search.' : 'Click Add New Product to get started.' %></p>
+        </div>
+    <% } else { %>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Image</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% products.forEach(p => { %>
+                <tr>
+                    <td><%= p.ID %></td>
+                    <td><%= p.name %></td>
+                    <td>
+                        <% if (p.image) { %>
+                            <img src="<%= p.image %>" alt="<%= p.name %>">
+                        <% } else { %>
+                            <span>No image</span>
+                        <% } %>
+                    </td>
+                    <td>$<%= p.price.toFixed(2) %></td>
+                    <td><%= p.quantity %></td>
+                    <td>
+                        <div class="actions">
+                            <a href="/edit/<%= p.ID %>" class="btn">Edit</a>
+                            <a href="/delete/<%= p.ID %>" class="btn btn-danger" onclick="return confirm('Are you sure you want to delete this product?')">Delete</a>
+                        </div>
+                    </td>
+                </tr>
+                <% }) %>
+            </tbody>
+        </table>
+
+        <% if (totalPages > 1) { %>
+        <div class="pagination">
+            <% if (hasPrev) { %>
+                <a href="?page=<%= currentPage - 1 %><%= keyword ? '&keyword=' + keyword : '' %>" class="btn">Previous</a>
+            <% } else { %>
+                <span class="btn disabled">Previous</span>
+            <% } %>
+
+            <span class="btn active">Page <%= currentPage %> of <%= totalPages %></span>
+
+            <% if (hasNext) { %>
+                <a href="?page=<%= currentPage + 1 %><%= keyword ? '&keyword=' + keyword : '' %>" class="btn">Next</a>
+            <% } else { %>
+                <span class="btn disabled">Next</span>
+            <% } %>
+        </div>
+        <% } %>
+    <% } %>
+</body>
+</html>
